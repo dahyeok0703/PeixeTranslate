@@ -3,17 +3,31 @@ import SectionHeader from '../components/SectionHeader';
 import NoticeCard from '../components/NoticeCard';
 import Icon from '../components/Icon';
 import { PRICING_PLANS } from '../data/pricingPlans';
+import { useCredits } from '../context/CreditsContext';
 
 export default function PricingPage() {
+  const { openChargeModal, balance } = useCredits();
+
   return (
     <Container className="py-12">
       <SectionHeader
         eyebrow="PRICING"
-        title="번역량에 따라 쓰는 크레딧 모델"
-        description="구독이 아닌, 필요한 만큼 충전해서 사용하는 크레딧 패키지입니다. 영상 번역은 음성 인식 비용이 포함되어 더 많은 크레딧을 사용합니다."
+        title="필요한 만큼 충전해서 번역하세요."
+        description="크레딧을 구매하면 보유량만큼 텍스트, 문서, 자막, 영상 음성 번역을 이용할 수 있습니다. 부족하면 언제든 추가 충전할 수 있습니다."
       />
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-xs text-silver-400">
+          현재 보유 크레딧:{' '}
+          <span className="font-semibold text-white">{balance.toLocaleString()} C</span>
+        </div>
+        <button type="button" className="btn-secondary" onClick={openChargeModal}>
+          <Icon name="coins" className="h-4 w-4" />
+          데모 충전 열기
+        </button>
+      </div>
+
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {PRICING_PLANS.map((p) => (
           <article
             key={p.id}
@@ -29,9 +43,7 @@ export default function PricingPage() {
               </div>
             )}
             <div className="text-sm font-semibold text-cyanish-200">{p.name}</div>
-            <div className="mt-2 flex items-end gap-2">
-              <div className="text-3xl font-bold text-white">{p.price}</div>
-            </div>
+            <div className="mt-2 text-3xl font-bold text-white">{p.price}</div>
             <div className="mt-1 text-sm text-silver-300">{p.credits}</div>
             <p className="mt-3 text-sm leading-relaxed text-silver-300">{p.description}</p>
             <ul className="mt-5 space-y-2 text-sm text-silver-200">
@@ -46,23 +58,30 @@ export default function PricingPage() {
               <button
                 type="button"
                 className={p.ctaDisabled ? 'btn-secondary w-full' : 'btn-primary w-full'}
-                disabled={p.ctaDisabled}
+                onClick={openChargeModal}
               >
                 {p.cta}
               </button>
+              {p.ctaDisabled && (
+                <div className="mt-2 text-center text-[11px] text-silver-400">
+                  결제 미연결 — 클릭하면 데모 충전 안내가 열립니다.
+                </div>
+              )}
             </div>
           </article>
         ))}
       </div>
 
       <div className="mt-12 grid gap-3 sm:grid-cols-2">
-        <NoticeCard tone="info" title="크레딧 차감 방식">
-          크레딧은 번역량과 파일 종류에 따라 차감됩니다. 영상 음성 번역은 음성 인식
-          과정이 포함되어 더 많은 크레딧을 사용합니다.
+        <NoticeCard tone="info" title="크레딧 이용 방식">
+          PeixeTranslate는 크레딧 기반 번역 서비스입니다. 번역할 내용의 길이, 파일 종류,
+          영상 길이, 음성 인식 여부에 따라 크레딧이 차감됩니다. 보유 크레딧이 충분하면
+          계속 번역할 수 있으며, 크레딧이 부족하면 추가 구매 후 이어서 이용할 수
+          있습니다.
         </NoticeCard>
         <NoticeCard tone="warn" title="결제 안내">
-          실제 결제 기능은 아직 연결하지 않았습니다. 구매 버튼은 “준비 중” 상태이며,
-          정식 오픈 시 안내드릴 예정입니다.
+          실제 결제 기능은 아직 연결하지 않았습니다. 모든 구매 버튼은 “준비 중”
+          상태이며, 클릭하면 데모 충전 안내 모달이 열립니다.
         </NoticeCard>
       </div>
 
@@ -83,10 +102,10 @@ export default function PricingPage() {
                 ['고품질 AI 텍스트 번역', '1,000자당', '2 크레딧'],
                 ['문서 번역', '페이지당', '5 크레딧'],
                 ['자막 파일 번역 (SRT/VTT)', '1분당', '8 크레딧'],
-                ['유튜브 자막 번역', '1분당', '8 크레딧'],
-                ['무자막 영상 번역 (일반)', '1분당', '30 크레딧'],
-                ['무자막 영상 번역 (고정밀)', '1분당', '50 크레딧'],
-                ['무자막 영상 번역 최소 차감', '회당', '30 크레딧'],
+                ['유튜브 공개 자막 번역', '1분당', '8 크레딧'],
+                ['사용자 업로드 영상/음성 번역 (일반)', '1분당', '30 크레딧'],
+                ['사용자 업로드 영상/음성 번역 (고정밀)', '1분당', '50 크레딧'],
+                ['영상/음성 번역 최소 차감', '회당', '30 크레딧'],
                 ['요약 부가 옵션', '추가', '+20%'],
                 ['자연스러운 한국어 다듬기', '추가', '+30%'],
               ].map((row) => (

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from './Logo';
+import Icon from './Icon';
+import { useCredits } from '../context/CreditsContext';
 
 const NAV = [
   { to: '/workspace', label: '작업실' },
@@ -12,6 +14,7 @@ const NAV = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const { balance, openChargeModal } = useCredits();
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-950/80 backdrop-blur">
@@ -43,6 +46,16 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openChargeModal}
+            className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-silver-100 transition hover:bg-white/[0.08] md:inline-flex"
+            title="크레딧 충전하기"
+          >
+            <Icon name="coins" className="h-3.5 w-3.5 text-cyanish-300" />
+            <span className="text-silver-300">크레딧</span>
+            <span className="font-semibold text-white">{balance.toLocaleString()}</span>
+          </button>
           <Link to="/workspace" className="btn-primary hidden md:inline-flex">
             바로 번역하기
           </Link>

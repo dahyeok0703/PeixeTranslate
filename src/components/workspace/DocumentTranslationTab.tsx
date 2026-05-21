@@ -17,8 +17,11 @@ import ResultPanel, { DownloadButton } from '../ResultPanel';
 import NoticeCard from '../NoticeCard';
 import Icon from '../Icon';
 import { SAMPLE_DOCUMENT_RESULT } from '../../data/sampleResults';
+import { useCredits } from '../../context/CreditsContext';
+import InsufficientCreditsAlert from '../InsufficientCreditsAlert';
 
 export default function DocumentTranslationTab() {
+  const { balance } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [sourceLang, setSourceLang] = useState('en');
   const [targetLang, setTargetLang] = useState('ko');
@@ -32,8 +35,10 @@ export default function DocumentTranslationTab() {
     [pages],
   );
 
+  const insufficient = !!file && credits > balance;
+
   const handleTranslate = () => {
-    if (!file) return;
+    if (!file || insufficient) return;
     setView('result');
   };
 
@@ -99,6 +104,8 @@ export default function DocumentTranslationTab() {
             파일 업로드는 주의해 주세요.
           </NoticeCard>
 
+          {insufficient && <InsufficientCreditsAlert estimated={credits} />}
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-silver-400">
               지원 형식: <span className="text-silver-200">PDF · DOCX · TXT</span>
@@ -107,7 +114,7 @@ export default function DocumentTranslationTab() {
               type="button"
               className="btn-primary"
               onClick={handleTranslate}
-              disabled={!file}
+              disabled={!file || insufficient}
             >
               <Icon name="sparkle" className="h-4 w-4" />
               문서 번역 시작

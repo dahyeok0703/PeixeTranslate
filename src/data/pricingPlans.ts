@@ -82,7 +82,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     cta: '준비 중',
     ctaDisabled: true,
     highlight: true,
-    badge: '영상 사용자 추천',
+    badge: '영상 번역 추천',
   },
   {
     id: 'creator',

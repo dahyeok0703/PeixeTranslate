@@ -19,8 +19,14 @@ import {
   SAMPLE_VIDEO_TRANSCRIPT,
   SAMPLE_VIDEO_TRANSCRIPT_KO,
 } from '../../data/sampleResults';
+import { useCredits } from '../../context/CreditsContext';
+import InsufficientCreditsAlert from '../InsufficientCreditsAlert';
+
+const LONG_VIDEO_THRESHOLD_MIN = 30;
+const SPLIT_RECOMMENDATION_MIN = 120;
 
 export default function VideoSpeechTranslationTab() {
+  const { balance } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [sourceLang, setSourceLang] = useState('auto');
   const [targetLang, setTargetLang] = useState('ko');
@@ -35,6 +41,9 @@ export default function VideoSpeechTranslationTab() {
     () => (minutes ? estimateVideoSpeechCredits(minutes, accuracy === 'high') : 30),
     [minutes, accuracy],
   );
+  const insufficient = !!file && credits > balance;
+  const isLong = minutes >= LONG_VIDEO_THRESHOLD_MIN;
+  const isVeryLong = minutes >= SPLIT_RECOMMENDATION_MIN;
 
   useEffect(() => {
     return () => {
@@ -43,7 +52,7 @@ export default function VideoSpeechTranslationTab() {
   }, []);
 
   const startJob = () => {
-    if (!file) return;
+    if (!file || insufficient) return;
     setStep(0);
     if (timerRef.current) window.clearInterval(timerRef.current);
     timerRef.current = window.setInterval(() => {
@@ -65,6 +74,7 @@ export default function VideoSpeechTranslationTab() {
   };
 
   const done = step >= VIDEO_JOB_STEPS.length;
+  const running = step >= 0 && !done;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -77,8 +87,8 @@ export default function VideoSpeechTranslationTab() {
                 무자막 영상 번역
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-silver-300">
-                자막이 없는 외국어 영상도 업로드하면 AI가 음성을 인식해 한국어 자막을
-                만들어드립니다.
+                사용자가 직접 업로드한 영상/음성 파일만 처리합니다. AI가 음성을 인식해
+                원문 자막과 한국어 번역 자막을 만들어드립니다.
               </p>
             </div>
             <span className="chip">핵심 기능</span>
@@ -141,12 +151,27 @@ export default function VideoSpeechTranslationTab() {
           </div>
 
           <NoticeCard tone="warn">
-            저작권이 있거나 타인의 권리를 침해하는 파일 업로드는 금지됩니다.
+            저작권이 있거나 타인의 권리를 침해하는 파일 업로드는 금지됩니다. 사용자는
+            업로드한 파일을 처리할 권리를 보유하고 있어야 합니다.
           </NoticeCard>
           <NoticeCard tone="info">
-            업로드한 영상/음성 파일은 번역 처리 목적으로만 사용됩니다. 무자막 영상 번역은
-            음성 인식 비용이 포함되어 일반 자막 번역보다 더 많은 크레딧을 사용합니다.
+            업로드한 영상/음성 파일은 번역 처리 목적으로만 사용됩니다. 무자막 영상
+            번역은 음성 인식 비용이 포함되어 일반 자막 번역보다 더 많은 크레딧을
+            사용합니다.
           </NoticeCard>
+          {isLong && (
+            <NoticeCard tone="warn">
+              긴 영상은 처리 시간이 오래 걸릴 수 있으며, 영상 길이에 따라 크레딧이 많이
+              사용될 수 있습니다.
+            </NoticeCard>
+          )}
+          {isVeryLong && (
+            <NoticeCard tone="warn">
+              긴 영상은 나누어 업로드하는 것을 권장합니다.
+            </NoticeCard>
+          )}
+
+          {insufficient && <InsufficientCreditsAlert estimated={credits} />}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             {file && (
@@ -159,7 +184,7 @@ export default function VideoSpeechTranslationTab() {
                 type="button"
                 className="btn-primary"
                 onClick={startJob}
-                disabled={!file || (step >= 0 && !done)}
+                disabled={!file || running || insufficient}
               >
                 <Icon name="play" className="h-4 w-4" />
                 {done ? '다시 처리하기' : '영상 번역 시작'}
@@ -168,9 +193,7 @@ export default function VideoSpeechTranslationTab() {
           </div>
         </div>
 
-        {step >= 0 && (
-          <JobProgress steps={VIDEO_JOB_STEPS} currentStep={step} />
-        )}
+        {step >= 0 && <JobProgress steps={VIDEO_JOB_STEPS} currentStep={step} />}
 
         {done && (
           <ResultPanel

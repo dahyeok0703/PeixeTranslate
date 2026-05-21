@@ -17,6 +17,16 @@ export default function NoticePage() {
         description="PeixeTranslate를 사용하면서 자주 받는 질문과 안내 사항을 정리했습니다."
       />
 
+      <section className="mt-8 panel p-6">
+        <div className="text-sm font-semibold text-cyanish-200">크레딧 이용 방식</div>
+        <p className="mt-2 text-sm leading-relaxed text-silver-200">
+          PeixeTranslate는 크레딧 기반 번역 서비스입니다. 번역할 내용의 길이, 파일 종류,
+          영상 길이, 음성 인식 여부에 따라 크레딧이 차감됩니다. 보유 크레딧이 충분하면
+          계속 번역할 수 있으며, 크레딧이 부족하면 추가 구매 후 이어서 이용할 수
+          있습니다.
+        </p>
+      </section>
+
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-3">
           {FAQ_ITEMS.map((item, i) => {

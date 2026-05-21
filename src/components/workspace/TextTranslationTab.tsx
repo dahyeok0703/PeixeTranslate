@@ -10,6 +10,8 @@ import CreditEstimator from '../CreditEstimator';
 import ResultPanel from '../ResultPanel';
 import Icon from '../Icon';
 import { SAMPLE_TEXT_RESULT } from '../../data/sampleResults';
+import { useCredits } from '../../context/CreditsContext';
+import InsufficientCreditsAlert from '../InsufficientCreditsAlert';
 
 const REFINE_ACTIONS = [
   '더 자연스럽게',
@@ -22,6 +24,7 @@ const REFINE_ACTIONS = [
 ];
 
 export default function TextTranslationTab() {
+  const { balance } = useCredits();
   const [source, setSource] = useState('');
   const [sourceLang, setSourceLang] = useState('auto');
   const [targetLang, setTargetLang] = useState('ko');
@@ -33,9 +36,10 @@ export default function TextTranslationTab() {
   const chars = source.length;
   const baseCredits = estimateTextCredits(Math.max(chars, 1), highQuality);
   const estimate = useMemo(() => withAddOns(baseCredits), [baseCredits]);
+  const insufficient = estimate.total > balance;
 
   const handleTranslate = () => {
-    if (!source.trim()) return;
+    if (!source.trim() || insufficient) return;
     setResult(SAMPLE_TEXT_RESULT);
     setActiveRefine(null);
   };
@@ -46,9 +50,7 @@ export default function TextTranslationTab() {
         <div className="panel p-5">
           <div className="mb-3 flex items-center justify-between">
             <label className="label mb-0">원문</label>
-            <div className="text-xs text-silver-400">
-              {chars.toLocaleString()}자
-            </div>
+            <div className="text-xs text-silver-400">{chars.toLocaleString()}자</div>
           </div>
           <textarea
             className="input min-h-[220px] resize-y leading-relaxed"
@@ -76,6 +78,13 @@ export default function TextTranslationTab() {
               options={TRANSLATION_PURPOSES}
             />
           </div>
+
+          {insufficient && source.trim() && (
+            <div className="mt-4">
+              <InsufficientCreditsAlert estimated={estimate.total} />
+            </div>
+          )}
+
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-silver-200">
               <input
@@ -90,7 +99,7 @@ export default function TextTranslationTab() {
               type="button"
               className="btn-primary"
               onClick={handleTranslate}
-              disabled={!source.trim()}
+              disabled={!source.trim() || insufficient}
             >
               <Icon name="sparkle" className="h-4 w-4" />
               번역하기
@@ -138,7 +147,7 @@ export default function TextTranslationTab() {
           <ul className="space-y-1.5 text-silver-300">
             <li>· 글의 목적에 맞게 “번역 목적”을 선택하면 결과 톤이 달라집니다.</li>
             <li>· 결과 아래 빠른 다듬기 버튼으로 톤을 재조정할 수 있습니다.</li>
-            <li>· 긴 글은 단락 단위로 입력하면 정확도가 올라갑니다.</li>
+            <li>· 크레딧이 충분하면 계속 번역할 수 있습니다.</li>
           </ul>
         </div>
       </div>

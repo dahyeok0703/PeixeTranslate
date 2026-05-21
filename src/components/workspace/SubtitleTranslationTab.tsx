@@ -9,8 +9,11 @@ import ResultPanel, { DownloadButton } from '../ResultPanel';
 import NoticeCard from '../NoticeCard';
 import Icon from '../Icon';
 import { SAMPLE_SUBTITLE_RESULT } from '../../data/sampleResults';
+import { useCredits } from '../../context/CreditsContext';
+import InsufficientCreditsAlert from '../InsufficientCreditsAlert';
 
 export default function SubtitleTranslationTab() {
+  const { balance } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [sourceLang, setSourceLang] = useState('en');
   const [targetLang, setTargetLang] = useState('ko');
@@ -21,6 +24,7 @@ export default function SubtitleTranslationTab() {
     () => (minutes ? estimateSubtitleCredits(minutes) : 8),
     [minutes],
   );
+  const insufficient = !!file && credits > balance;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -64,6 +68,8 @@ export default function SubtitleTranslationTab() {
             />
           </div>
 
+          {insufficient && <InsufficientCreditsAlert estimated={credits} />}
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             {file && (
               <button
@@ -81,8 +87,8 @@ export default function SubtitleTranslationTab() {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => setDone(true)}
-                disabled={!file}
+                onClick={() => !insufficient && setDone(true)}
+                disabled={!file || insufficient}
               >
                 <Icon name="sparkle" className="h-4 w-4" />
                 자막 번역 시작
