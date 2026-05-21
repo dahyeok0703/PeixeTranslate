@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply min-h-full;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink-950 text-silver-100 font-sans antialiased;
+    background-image:
+      radial-gradient(900px 500px at 80% -10%, rgba(74, 135, 238, 0.18), transparent 60%),
+      radial-gradient(700px 400px at 0% 10%, rgba(122, 220, 255, 0.1), transparent 60%);
+    background-attachment: fixed;
+  }
+  * {
+    @apply border-white/10;
+  }
+  ::selection {
+    background: rgba(122, 220, 255, 0.3);
+    color: #fff;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-white/10 bg-ink-900/70 backdrop-blur shadow-soft;
+  }
+  .panel-glow {
+    @apply rounded-2xl border border-white/10 bg-gradient-to-b from-ink-800/80 to-ink-900/80 shadow-glow;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-silver-200;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-moon-300 to-moon-500 px-4 py-2.5 text-sm font-semibold text-ink-950 shadow-glow transition hover:from-moon-200 hover:to-moon-400 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-silver-100 transition hover:bg-white/[0.08] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm text-silver-200 transition hover:bg-white/[0.06] hover:text-white;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-ink-800/60 px-3.5 py-2.5 text-sm text-silver-100 outline-none placeholder:text-silver-400 focus:border-moon-300/60 focus:ring-2 focus:ring-moon-300/20;
+  }
+  .select {
+    @apply input appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%239aa6c1' d='M2 4l4 4 4-4'/></svg>");
+    background-size: 12px 12px;
+    background-position: right 0.9rem center;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-silver-300;
+  }
+  .divider {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
+  }
+}
